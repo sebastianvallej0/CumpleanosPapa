@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Para mi papá 🎸</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <h1>Mini Quiz Musical 🎸</h1>
+      <p class="sub">Preguntas súper fáciles. Al final hay una carta para ti ✨</p>
+    </header>
+
+    <section class="panel">
+      <div class="progress">
+        <div class="progress-top">
+          <span id="counter" class="counter">Pregunta 1/6</span>
+          <span id="score" class="score">Puntos: 0</span>
+        </div>
+        <div class="bar">
+          <div id="barFill" class="bar-fill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">🎶 Música</div>
+        <h2 id="question" class="question">Cargando…</h2>
+        <div id="choices" class="choices"></div>
+
+        <div class="actions">
+          <button id="nextBtn" class="btn" disabled>Siguiente</button>
+          <button id="restartBtn" class="btn secondary">Reiniciar</button>
+        </div>
+
+        <p id="feedback" class="feedback"></p>
+      </div>
+    </section>
+
+    <section id="win" class="win hidden" aria-hidden="true">
+      <div class="win-card">
+        <h2>¡Listo, papá! 🎵</h2>
+        <p id="finalText" class="final-text"></p>
+
+        <div class="actions">
+          <button id="openLetter" class="btn">Abrir carta</button>
+          <button id="playAgain" class="btn secondary">Volver a jugar</button>
+        </div>
+
+        <div id="letter" class="letter hidden" aria-hidden="true">
+          <p class="letter-title">Papá,</p>
+          <p id="letterText" class="letter-body"></p>
+          <p class="letter-end">— Con cariño</p>
+        </div>
+      </div>
+
+      <canvas id="confetti"></canvas>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
