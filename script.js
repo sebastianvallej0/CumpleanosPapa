@@ -1,48 +1,26 @@
-    // ====== Personaliza aquí ======
-const NOMBRE = "Papá";          // ejemplo: "Papá", o el nombre de tu papá
-const TU_NOMBRE = "Sebas";      // tu nombre
+// ====== Personaliza aquí ======
+const NOMBRE = "Papá";
+const TU_NOMBRE = "Sebas";
 
-const CARTA = `Bueno pa quiero empezar deseandote un feliz feliz cumpleaños.
+const CARTA = `Bueno pa quiero empezar deseandote un feliz feliz cumpleaños
+que siempre nos acomañes en las buenas y las malas.
 que sigas siendo ese buen ejemplo a seguir para mi y para la Gabi.
 pasan los años super rapido y a veces nos olvidamos de los buenos momentos.
-sigue siendo esa maravillosa y generosa persona, te quiero mucho pa.
-espero te guste esta regalo virtual jeje.`;
+sigue siendo esa maravillosa y generosa persona, te quiero mucho papá.
+espero te guste este regalo virtual jeje FELIZ CUMPLEAÑOS.`;
 // =============================
 
-// Preguntas súper básicas (guitarra + música en general)
+// Preguntas
 const QUESTIONS = [
-  {
-    q: "¿Cuántas cuerdas tiene una guitarra normal?",
-    options: ["4", "6", "10", "12"],
-    answer: 1
-  },
-  {
-    q: "¿Con qué se tocan las cuerdas para que suenen?",
-    options: ["Con la mano o púa", "Con una cuchara", "Con un lápiz", "Con una moneda pegada"],
-    answer: 0
-  },
-  {
-    q: "En música, ¿qué significa “ritmo”?",
-    options: ["La velocidad del internet", "El orden de los colores", "El patrón de golpes/tiempos", "La marca del instrumento"],
-    answer: 2
-  },
-  {
-    q: "¿Cuál de estos es un instrumento de cuerda?",
-    options: ["Violín", "Trompeta", "Batería", "Flauta"],
-    answer: 0
-  },
-  {
-    q: "¿Cuál instrumento suele tener teclas blancas y negras?",
-    options: ["Guitarra", "Piano", "Saxofón", "Maracas"],
-    answer: 1
-  },
-  {
-    q: "Si una canción te hace “tararear”, ¿qué estás haciendo?",
-    options: ["Bailando", "Cantando suave sin letra clara", "Aplaudiendo", "Afinando una guitarra"],
-    answer: 1
-  }
+  { q: "¿Cuántas cuerdas tiene una guitarra normal?", options: ["4", "6", "10", "12"], answer: 1 },
+  { q: "¿Con qué se tocan las cuerdas para que suenen?", options: ["Con la mano o púa", "Con una cuchara", "Con un lápiz", "Con una moneda pegada"], answer: 0 },
+  { q: "En música, ¿qué significa “ritmo”?", options: ["La velocidad del internet", "El orden de los colores", "El patrón de golpes/tiempos", "La marca del instrumento"], answer: 2 },
+  { q: "¿Cuál de estos es un instrumento de cuerda?", options: ["Violín", "Trompeta", "Batería", "Flauta"], answer: 0 },
+  { q: "¿Cuál instrumento suele tener teclas blancas y negras?", options: ["Guitarra", "Piano", "Saxofón", "Maracas"], answer: 1 },
+  { q: "Si una canción te hace “tararear”, ¿qué estás haciendo?", options: ["Bailando", "Cantando suave sin letra clara", "Aplaudiendo", "Afinando una guitarra"], answer: 1 }
 ];
 
+// ===== DOM =====
 const questionEl = document.getElementById("question");
 const choicesEl = document.getElementById("choices");
 const nextBtn = document.getElementById("nextBtn");
@@ -56,13 +34,84 @@ const winEl = document.getElementById("win");
 const finalTextEl = document.getElementById("finalText");
 const openLetterBtn = document.getElementById("openLetter");
 const playAgainBtn = document.getElementById("playAgain");
-const letterEl = document.getElementById("letter");
-const letterTextEl = document.getElementById("letterText");
 
+// 🎵 Audio
+const bgm = document.getElementById("bgm");
+const muteBtn = document.getElementById("muteBtn");
+const muteIcon = document.getElementById("muteIcon");
+
+// ✉️ Carta
+const letterOverlay = document.getElementById("letterOverlay");
+const envelope = document.getElementById("envelope");
+const closeLetterBtn = document.getElementById("closeLetterBtn");
+const letterText = document.getElementById("letterText");
+const letterSign = document.getElementById("letterSign");
+
+// ===== Estado =====
 let i = 0;
 let score = 0;
 let answered = false;
 
+// ================= AUDIO FIX =================
+
+// 🔥 DESBLOQUEO DE AUDIO (CLAVE)
+window.addEventListener("pointerdown", () => {
+  try {
+    bgm.volume = 0.4;
+    bgm.play();
+  } catch (e) {}
+}, { once: true });
+
+// Mute
+function setMuted(isMuted){
+  bgm.muted = isMuted;
+  muteIcon.textContent = isMuted ? "🔇" : "🔊";
+  localStorage.setItem("muted", isMuted ? "1" : "0");
+}
+
+muteBtn.addEventListener("click", () => {
+  setMuted(!bgm.muted);
+});
+
+// Restaurar estado mute
+setMuted(localStorage.getItem("muted") === "1");
+
+// ================= CARTA =================
+function escapeHtml(str){
+  return String(str)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;");
+}
+
+function openLetterOverlay(){
+  letterText.innerHTML = `<p class="letterOne">${escapeHtml(CARTA)}</p>`;
+  letterSign.textContent = `— Con cariño, ${TU_NOMBRE}`;
+
+  letterOverlay.hidden = false;
+  letterOverlay.style.display = "grid";
+
+  envelope.classList.remove("open");
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => envelope.classList.add("open"));
+  });
+}
+
+function closeLetterOverlay(){
+  envelope.classList.remove("open");
+  setTimeout(() => {
+    letterOverlay.hidden = true;
+    letterOverlay.style.display = "";
+  }, 300);
+}
+
+openLetterBtn.addEventListener("click", openLetterOverlay);
+closeLetterBtn.addEventListener("click", closeLetterOverlay);
+letterOverlay.addEventListener("click", e => {
+  if(e.target === letterOverlay) closeLetterOverlay();
+});
+
+// ================= QUIZ =================
 function setProgress() {
   const pct = Math.round((i / QUESTIONS.length) * 100);
   barFillEl.style.width = pct + "%";
@@ -82,9 +131,8 @@ function renderQuestion() {
   item.options.forEach((text, idx) => {
     const btn = document.createElement("button");
     btn.className = "choice";
-    btn.type = "button";
     btn.textContent = text;
-    btn.addEventListener("click", () => selectAnswer(idx, btn));
+    btn.onclick = () => selectAnswer(idx, btn);
     choicesEl.appendChild(btn);
   });
 
@@ -97,131 +145,95 @@ function selectAnswer(idx, btn) {
   nextBtn.disabled = false;
 
   const item = QUESTIONS[i];
-  const all = [...choicesEl.querySelectorAll(".choice")];
-
-  // marcar correcto/incorrecto
-  all.forEach((b, j) => {
+  [...choicesEl.children].forEach((b, j) => {
     if (j === item.answer) b.classList.add("correct");
   });
 
   if (idx === item.answer) {
-    score += 1;
+    score++;
     btn.classList.add("correct");
     feedbackEl.textContent = "✅ Correcto";
   } else {
     btn.classList.add("wrong");
-    feedbackEl.textContent = "❌ Casi. Pero está fácil 😄";
+    feedbackEl.textContent = "❌ Casi 😄";
   }
 
   scoreEl.textContent = `Puntos: ${score}`;
 }
 
-nextBtn.addEventListener("click", () => {
+nextBtn.onclick = () => {
   if (!answered) return;
+  i++;
+  i >= QUESTIONS.length ? finish() : renderQuestion();
+};
 
-  i += 1;
-  if (i >= QUESTIONS.length) {
-    finish();
-  } else {
-    renderQuestion();
-  }
-});
-
-restartBtn.addEventListener("click", reset);
+restartBtn.onclick = reset;
 
 function finish() {
   barFillEl.style.width = "100%";
-  counterEl.textContent = `Pregunta ${QUESTIONS.length}/${QUESTIONS.length}`;
-
-  finalTextEl.textContent = `${NOMBRE}, terminaste el mini quiz 🎸
+  finalTextEl.textContent =
+    `${NOMBRE}, terminaste el mini quiz 🎸
 Tu puntaje fue ${score}/${QUESTIONS.length}.`;
 
-  letterTextEl.textContent = CARTA + `\n\n— ${TU_NOMBRE}`;
-
   winEl.classList.remove("hidden");
-  winEl.setAttribute("aria-hidden", "false");
   startConfetti();
+
+  try { bgm.play(); } catch(e){}
 }
 
-openLetterBtn.addEventListener("click", () => {
-  letterEl.classList.toggle("hidden");
-  letterEl.setAttribute("aria-hidden", letterEl.classList.contains("hidden") ? "true" : "false");
-});
-
-playAgainBtn.addEventListener("click", () => {
+playAgainBtn.onclick = () => {
   winEl.classList.add("hidden");
-  winEl.setAttribute("aria-hidden", "true");
-  letterEl.classList.add("hidden");
-  letterEl.setAttribute("aria-hidden", "true");
+  closeLetterOverlay();
   reset();
-});
+  try { bgm.pause(); bgm.currentTime = 0; } catch(e){}
+};
 
 function reset() {
   i = 0;
   score = 0;
   answered = false;
-
-  winEl.classList.add("hidden");
-  winEl.setAttribute("aria-hidden", "true");
-  letterEl.classList.add("hidden");
-  letterEl.setAttribute("aria-hidden", "true");
-
-  setProgress();
   renderQuestion();
 }
 
 reset();
 
-// ===== Confetti (canvas) =====
+// ================= CONFETTI =================
 const canvas = document.getElementById("confetti");
 const ctx = canvas.getContext("2d");
 let confetti = [];
-let animId = null;
 
 function resizeCanvas(){
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
 }
-window.addEventListener("resize", resizeCanvas);
+window.onresize = resizeCanvas;
 
 function startConfetti(){
   resizeCanvas();
-  confetti = Array.from({length: 170}, () => ({
+  confetti = Array.from({length: 160}, () => ({
     x: Math.random()*canvas.width,
-    y: -20 - Math.random()*canvas.height,
+    y: -20,
     r: 2 + Math.random()*4,
     vy: 2 + Math.random()*4,
     vx: -1.5 + Math.random()*3,
     a: Math.random()*Math.PI*2,
     va: -0.2 + Math.random()*0.4,
-    life: 120 + Math.random()*120
+    life: 140
   }));
-
-  if(animId) cancelAnimationFrame(animId);
-  tick();
+  requestAnimationFrame(tick);
 }
 
 function tick(){
   ctx.clearRect(0,0,canvas.width,canvas.height);
-
   confetti.forEach(p=>{
-    p.x += p.vx;
-    p.y += p.vy;
-    p.a += p.va;
-    p.life -= 1;
-
-    const hue = (120 + (p.x/canvas.width)*120) % 360; // tonos verdes/azules
+    p.x+=p.vx; p.y+=p.vy; p.a+=p.va; p.life--;
     ctx.save();
     ctx.translate(p.x,p.y);
     ctx.rotate(p.a);
-    ctx.fillStyle = `hsla(${hue}, 90%, 65%, 0.9)`;
-    ctx.fillRect(-p.r, -p.r, p.r*2.4, p.r*2.4);
+    ctx.fillStyle="hsla(160,90%,60%,.9)";
+    ctx.fillRect(-p.r,-p.r,p.r*2,p.r*2);
     ctx.restore();
   });
-
-  confetti = confetti.filter(p => p.life > 0 && p.y < canvas.height + 40);
-
-  if(confetti.length > 0){
-    animId = requestAnimationFrame(tick);
-  }
+  confetti = confetti.filter(p=>p.life>0);
+  if(confetti.length) requestAnimationFrame(tick);
 }

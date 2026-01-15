@@ -9,7 +9,15 @@
 <body>
   <main class="app">
     <header class="top">
-      <h1>Mini Quiz Musical 🎸</h1>
+      <div class="topRow">
+        <h1>Mini Quiz Musical 🎸</h1>
+
+        <!-- 🔇 Botón Mute -->
+        <button id="muteBtn" class="muteBtn" title="Silenciar música" aria-label="Silenciar música">
+          <span id="muteIcon">🔊</span>
+        </button>
+      </div>
+
       <p class="sub">Preguntas súper fáciles. Al final hay una carta para ti ✨</p>
     </header>
 
@@ -47,17 +55,53 @@
           <button id="openLetter" class="btn">Abrir carta</button>
           <button id="playAgain" class="btn secondary">Volver a jugar</button>
         </div>
-
-        <div id="letter" class="letter hidden" aria-hidden="true">
-          <p class="letter-title">Papá,</p>
-          <p id="letterText" class="letter-body"></p>
-          <p class="letter-end">— Con cariño</p>
-        </div>
       </div>
 
       <canvas id="confetti"></canvas>
     </section>
   </main>
+
+  <!-- ✉️ CARTA / POSTAL (sobre bonito) -->
+  <section class="letterOverlay" id="letterOverlay" hidden>
+    <div class="envelope" id="envelope" role="dialog" aria-modal="true" aria-label="Carta">
+      <div class="env-body">
+        <div class="env-paper">
+          <div class="paperTop">
+            <div class="stamp" title="sello">
+              <img src="images/sello.png" alt="sello" onerror="this.style.display='none'">
+            </div>
+          </div>
+
+          <div class="paperContent">
+            <div class="postcard">
+              <img src="images/postal.jpg" alt="postal">
+              <div class="postcardTag">PARA TI 🎂</div>
+            </div>
+
+            <div class="message">
+              <h3 id="letterTitle">Papá,</h3>
+
+              <div class="lines" id="letterText"></div>
+
+              <div class="signature" id="letterSign">—</div>
+
+              <div class="letterBtns">
+                <button id="closeLetterBtn" class="btn secondary">Cerrar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="env-front"></div>
+        <div class="env-flap" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 🎵 Música de fondo -->
+  <audio id="bgm" loop>
+    <source src="audio/bgm.mp3" type="audio/mpeg">
+  </audio>
 
   <script src="script.js"></script>
 </body>

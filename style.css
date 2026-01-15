@@ -27,6 +27,26 @@ body{
   padding: 28px 16px 44px;
 }
 
+.topRow{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.muteBtn{
+  border:1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.10);
+  color:white;
+  width:42px;
+  height:38px;
+  border-radius:12px;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+}
+.muteBtn:active{ transform: scale(.96); }
+
 .top h1{
   margin:0;
   font-size: clamp(26px, 3vw, 38px);
@@ -196,21 +216,189 @@ body{
   line-height: 1.5;
 }
 
-.letter{
-  margin-top: 14px;
-  padding: 14px;
-  border-radius: 16px;
-  border: 1px solid rgba(47,214,255,.25);
-  background: rgba(255,255,255,.05);
-}
-.letter-title{ color: var(--txt); font-weight: 900; margin:0 0 6px; }
-.letter-body{ color: var(--muted); margin:0; white-space: pre-line; }
-.letter-end{ color: var(--txt); font-weight: 900; text-align:right; margin: 12px 0 0; }
-
 #confetti{
   position:absolute;
   inset:0;
   width:100%;
   height:100%;
   z-index:1;
+}
+
+/* =========================
+   CARTA DESPLEGABLE (sobre + postal)
+========================= */
+.letterOverlay[hidden]{ display:none !important; }
+
+.letterOverlay{
+  position:fixed;
+  inset:0;
+  display:grid;
+  place-items:center;
+  background: rgba(0,0,0,.55);
+  backdrop-filter: blur(6px);
+  z-index:60;
+  padding:18px;
+}
+
+.envelope{
+  width:min(920px, 96vw);
+  height:min(560px, 78vh);
+  position:relative;
+  perspective: 1200px;
+}
+
+.env-body{
+  width:100%;
+  height:100%;
+  position:relative;
+  transform-style: preserve-3d;
+}
+
+.env-front{
+  position:absolute;
+  inset:0;
+  border-radius: 26px;
+  background: rgba(255,255,255,.10);
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow: 0 28px 80px rgba(0,0,0,.35);
+  z-index:2;
+}
+
+.env-flap{
+  position:absolute;
+  left:0; right:0;
+  top:0;
+  height:56%;
+  border-top-left-radius: 26px;
+  border-top-right-radius: 26px;
+  background: rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.18);
+  transform-origin: top;
+  transform: rotateX(0deg);
+  z-index:3;
+  transition: transform .75s ease;
+}
+
+.env-paper{
+  position:absolute;
+  inset:14px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.92);
+  color:#151515;
+  transform: translateY(30px) scale(.92);
+  opacity:0;
+  z-index:1;
+  transition: transform .75s ease, opacity .45s ease;
+  overflow:hidden;
+}
+
+.envelope.open .env-flap{ transform: rotateX(-155deg); }
+.envelope.open .env-paper{
+  transform: translateY(-2px) scale(1);
+  opacity:1;
+  z-index:5;
+}
+
+.paperTop{
+  height:54px;
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  padding:10px 12px;
+  border-bottom: 1px solid rgba(0,0,0,.08);
+  background: rgba(255,255,255,.85);
+}
+
+.stamp{
+  width:46px;
+  height:46px;
+  border-radius: 10px;
+  overflow:hidden;
+  border:1px solid rgba(0,0,0,.12);
+  transform: rotate(2deg);
+  background:#fff;
+}
+.stamp img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+.paperContent{
+  display:grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap:18px;
+  padding:16px;
+  height: calc(100% - 54px);
+}
+
+.postcard{
+  position:relative;
+  border-radius: 18px;
+  overflow:hidden;
+  border:1px solid rgba(0,0,0,.10);
+  background:#f3f3f3;
+  min-height: 240px;
+}
+.postcard img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  filter: saturate(1.05) contrast(1.02);
+}
+.postcardTag{
+  position:absolute;
+  left:12px; bottom:12px;
+  padding:8px 10px;
+  border-radius: 12px;
+  background: rgba(0,0,0,.55);
+  color:#fff;
+  font-weight:800;
+  font-size:12px;
+  letter-spacing:.3px;
+}
+
+.message{
+  border-radius: 18px;
+  border:1px solid rgba(0,0,0,.10);
+  background: rgba(255,255,255,.8);
+  padding:14px 14px 12px;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+.message h3{
+  margin:4px 0 10px;
+  font-size:20px;
+}
+
+.lines{
+  flex:1;
+  overflow:auto;
+  padding-right:4px;
+}
+
+/* ✅ un solo texto */
+.letterOne{
+  font-size:15px;
+  line-height:1.75;
+  margin:0;
+  white-space: pre-line;
+}
+
+.signature{
+  margin-top:10px;
+  font-weight:800;
+  opacity:.85;
+}
+
+.letterBtns{
+  display:flex;
+  gap:10px;
+  justify-content:flex-end;
+  margin-top:12px;
+  flex-wrap:wrap;
+}
+
+@media (max-width: 820px){
+  .paperContent{ grid-template-columns: 1fr; }
+  .postcard{ min-height: 210px; }
 }
